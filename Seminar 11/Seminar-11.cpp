@@ -228,33 +228,92 @@ public:
 
 class IIncarcabil // Interfata - este o clasa abstracta care are absolut toate metodele virtual pure
 {
+protected:
+
+    virtual void afisare(ostream& out) const = 0;
+
 public:
 
-    void incarca(const int procent);
-    int getNivelBaterie() const;
+    virtual void incarca(const int procent) = 0;
+    virtual int getNivelBaterie() const = 0;
 
-    ~IIncarcabil();
+    virtual ~IIncarcabil() = 0
+    {
 
-    friend ostream& operator<<(ostream& out, const IIncarcabil& dispozitivIncarcabil);
+    }
+
+    friend ostream& operator<<(ostream& out, const IIncarcabil& dispozitivIncarcabil)
+    {
+        dispozitivIncarcabil.afisare(out);
+        return out;
+    }
 };
 
-class TelefonMobil
+class TelefonMobil : public IIncarcabil
 {
     char* model;
     int nivelBaterie;
     int capacitateBaterie;
 
+protected:
+
+    void afisare(ostream& out) const override
+    {
+        out << "Nivel baterie: " << this->nivelBaterie << "%\n";
+        out << "Capacitate baterie: " << this->capacitateBaterie << " mAh\n";
+        out << "Model telefon: ";
+
+        if (this->model == nullptr)
+        {
+            out << "N/A\n";
+        }
+        else
+        {
+            out << this->model << endl;
+        }
+    }
+
 public:
 
-    TelefonMobil();
+    TelefonMobil()
+    {
+        this->model = nullptr;
+        this->nivelBaterie = 0;
+        this->capacitateBaterie = 0;
+    }
 
-    TelefonMobil(const char* model, const int nivelBaterie, const int capacitateBaterie);
+    TelefonMobil(const char* model, const int nivelBaterie, const int capacitateBaterie)
+    {
+        this->model = copiazaSir(model);
+        this->nivelBaterie = nivelBaterie;
+        this->capacitateBaterie = capacitateBaterie;
+    }
 
-    ~TelefonMobil();
+    ~TelefonMobil()
+    {
+        delete[] this->model;
+        this->model = nullptr;
+    }
 
-    void incarca(const int procent);
+    void incarca(const int procent) override
+    {
+        if (procent < 0)
+        {
+            return;
+        }
 
-    int getNivelBaterie() const;
+        this->nivelBaterie += procent;
+
+        if (this->nivelBaterie > 100)
+        {
+            this->nivelBaterie = 100;
+        }
+    }
+
+    int getNivelBaterie() const override
+    {
+        return this->nivelBaterie;
+    }
 };
 
 int main()
@@ -275,6 +334,35 @@ int main()
     //delete b1;
     delete bt1;
     delete ba1;
+
+    IIncarcabil* t = new TelefonMobil("Samsung", 35, 10000);
+
+    cout << *t << '\n';
+
+    delete t;
+
+    // sa se construiasca un vector neomogen de obiecte de tip BiletTransport cu minimum 4 elemente
+
+    int nrBilete = 4;
+    BiletTransport** bilete = new BiletTransport * [nrBilete];
+
+    bilete[0] = new BiletTren();
+    bilete[1] = new BiletAvion("Cluj", "34589763", 1000, "Tarom", 1, false);
+    bilete[2] = new BiletAvion();
+    bilete[3] = new BiletTren("Constanta", "5967498", 300.0, "IC", true, false);
+
+    for (int i = 0; i < nrBilete; i++)
+    {
+        cout << *bilete[i]; // late binding
+        cout << "Pretul total al biletului este: " << bilete[i]->calculeazaPret() << " ron\n\n"; // late binding
+    }
+
+    for (int i = 0; i < nrBilete; i++)
+    {
+        delete bilete[i];
+    }
+
+    delete[] bilete;
 
     return 0;
 }
