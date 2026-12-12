@@ -337,6 +337,7 @@ int main()
 
     IIncarcabil* t = new TelefonMobil("Samsung", 35, 10000);
 
+    t->incarca(35); // late binding
     cout << *t << '\n';
 
     delete t;
@@ -363,6 +364,5 @@ int main()
     }
 
     delete[] bilete;
-
     return 0;
 }
